@@ -26,10 +26,11 @@ Based on their answer, guide them to the appropriate documentation:
 
 **Keywords:** API REST, Backend, servicio web, monolito, modulo
 
-**Response:**
-> "Perfecto! Vamos a construir un **REST Monolito Modular** con arquitectura hexagonal, CQRS y TypeORM."
+**Explanation for user:**
+> "Perfecto! Vamos a construir un **Monolito Modular** - es una aplicación donde todo se despliega en un solo proceso (un deploy), pero el código está organizado en módulos independientes y desacoplados. Es ideal para APIs REST donde todos los módulos se despliegan juntos."
 
 **Documents to read:**
+- `00-arquitectura-tipos.md` - Explica los tipos de arquitectura
 - `01-hexagonal-architecture.md` - Arquitectura base
 - `02-folder-structure.md` - Estructura de carpetas
 - `03-naming-conventions.md` - Convenciones de código
@@ -162,6 +163,7 @@ Implement tests as described in `08-tdd-strategy.md`
 
 | File | Description | For Options |
 |------|-------------|-------------|
+| `00-arquitectura-tipos.md` | Tipos de arquitectura (Monolito, Multitenant, Microservicios) | A, B, C |
 | `01-hexagonal-architecture.md` | Hexagonal Architecture theory | A, B, C |
 | `02-folder-structure.md` | Complete folder structure | A, B, C |
 | `03-naming-conventions.md` | Naming standards | A, B, C |

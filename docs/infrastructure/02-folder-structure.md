@@ -2,6 +2,217 @@
 
 > Guía completa de la organización de archivos y carpetas del proyecto.
 
+## 0. Concepto: Monolito Modular
+
+Este boilerplate implementa un **Monolito Modular** donde cada módulo es autocontenido y sigue la Arquitectura Hexagonal.
+
+```
+src/
+├── modules/           ← MÓDULOS DEL MONOLITO (cada uno es independiente)
+│   ├── users/
+│   │   ├── domain/          # Entidades, Value Objects
+│   │   ├── application/     # Commands, Queries
+│   │   └── infrastructure/ # Repositories, Controllers
+│   ├── orders/
+│   │   ├── domain/
+│   │   ├── application/
+│   │   └── infrastructure/
+│   └── products/
+│       ├── domain/
+│       ├── application/
+│       └── infrastructure/
+│
+├── shared/             ← Código compartido entre módulos
+│   ├── decorators/
+│   ├── filters/
+│   └── utils/
+│
+└── config/            # Configuración global
+```
+
+## 1. Estructura Principal
+
+```
+src/
+├── main.ts                          # Entry point de la aplicación
+├── app.module.ts                    # Root module de NestJS
+├── config/                         # Configuración global
+│   ├── environment/
+│   │   ├── environment.ts          # Carga de variables de entorno
+│   │   └── validation.schema.ts   # Schema de validación
+│   ├── database/
+│   │   ├── database.module.ts     # Configuración TypeORM
+│   │   └── typeorm.config.ts      # Opciones de conexión
+│   └── constants/
+│       ├── app.constants.ts
+│       └── error-codes.constant.ts
+│
+├── shared/                        # 🔵 SHARED - Código común a todos los módulos
+│   ├── decorators/
+│   │   ├── current-user.decorator.ts
+│   │   ├── roles.decorator.ts
+│   │   └── [feature].decorator.ts
+│   │
+│   ├── filters/
+│   │   ├── http-exception.filter.ts
+│   │   ├── all-exceptions.filter.ts
+│   │   └── [feature].filter.ts
+│   │
+│   ├── interceptors/
+│   │   ├── logging.interceptor.ts
+│   │   ├── transform.interceptor.ts
+│   │   └── [feature].interceptor.ts
+│   │
+│   ├── pipes/
+│   │   ├── validation.pipe.ts
+│   │   └── [feature].pipe.ts
+│   │
+│   ├── constants/
+│   │   ├── index.ts
+│   │   ├── app.constants.ts
+│   │   └── error-codes.constant.ts
+│   │
+│   ├── utils/
+│   │   ├── string.utils.ts
+│   │   ├── date.utils.ts
+│   │   ├── crypto.utils.ts
+│   │   └── [feature].utils.ts
+│   │
+│   └── types/
+│       ├── index.ts
+│       ├── common.types.ts
+│       └── [feature].types.ts
+│
+└── modules/                        # 📦 MODULES - Cada módulo es independiente
+│   ├── app/
+│   │   └── app.module.ts          # Root module
+│   │
+│   ├── [module]/
+│   │   ├── [module].module.ts    # Module NestJS
+│   │   ├── domain/               # 🟢 DOMAIN - Entidades del dominio
+│   │   │   ├── entities/
+│   │   │   │   ├── base/
+│   │   │   │   │   ├── base.entity.ts
+│   │   │   │   │   └── base-id.entity.ts
+│   │   │   │   ├── user.entity.ts
+│   │   │   │   └── [module].entity.ts
+│   │   │   │
+│   │   │   ├── value-objects/
+│   │   │   │   ├── email.vo.ts
+│   │   │   │   └── [concept].vo.ts
+│   │   │   │
+│   │   │   ├── services/
+│   │   │   │   └── [module].domain-service.ts
+│   │   │   │
+│   │   │   └── aggregates/
+│   │   │       └── [module].aggregate.ts
+│   │   │
+│   │   ├── ports/                # 🔌 PUERTOS - Interfaces del dominio
+│   │   │   ├── input/
+│   │   │   │   └── [action].[entity].port.ts
+│   │   │   └── output/
+│   │   │       ├── persistence/
+│   │   │       │   ├── repository.port.ts
+│   │   │       │   └── [entity].repository.port.ts
+│   │   │       ├── queue/
+│   │   │       │   └── queue.port.ts
+│   │   │       └── notification/
+│   │   │           └── notification.port.ts
+│   │   │
+│   │   └── events/               # Domain Events
+│   │       └── [domain]-created.event.ts
+│   │
+│   │   ├── application/          # 🟡 APPLICATION - CQRS
+│   │   │   ├── commands/
+│   │   │   │   ├── base/
+│   │   │   │   │   ├── command.ts
+│   │   │   │   │   └── command-handler.interface.ts
+│   │   │   │   ├── create-[entity].command.ts
+│   │   │   │   ├── create-[entity].handler.ts
+│   │   │   │   ├── update-[entity].command.ts
+│   │   │   │   └── update-[entity].handler.ts
+│   │   │   │
+│   │   │   └── queries/
+│   │   │       ├── base/
+│   │   │       │   ├── query.ts
+│   │   │       │   └── query-handler.interface.ts
+│   │   │       ├── get-[entity]-by-id.query.ts
+│   │   │       ├── get-[entity]-by-id.handler.ts
+│   │   │       └── get-[entities]-paginated.query.ts
+│   │   │
+│   │   ├── infrastructure/       # 🟢 INFRASTRUCTURE - Implementaciones
+│   │   │   ├── adapters/
+│   │   │   │   ├── primary/
+│   │   │   │   │   ├── http/
+│   │   │   │   │   ├── controllers/
+│   │   │   │   │   │   ├── base.controller.ts
+│   │   │   │   │   │   └── [module].controller.ts
+│   │   │   │   │   │
+│   │   │   │   │   ├── dto/
+│   │   │   │   │   │   ├── request/
+│   │   │   │   │   │   │   ├── create-[entity].dto.ts
+│   │   │   │   │   │   │   └── update-[entity].dto.ts
+│   │   │   │   │   │   └── response/
+│   │   │   │   │   │       └── [entity]-response.dto.ts
+│   │   │   │   │   │
+│   │   │   │   │   ├── guards/
+│   │   │   │   │   │   ├── auth.guard.ts
+│   │   │   │   │   │   └── roles.guard.ts
+│   │   │   │   │   └── pipes/
+│   │   │   │   │       └── validation.pipe.ts
+│   │   │   │   │
+│   │   │   │   └── secondary/
+│   │   │   │       ├── persistence/
+│   │   │   │       │   ├── typeorm/
+│   │   │   │       │   │   ├── entities/
+│   │   │   │       │   │   │   ├── base.orm-entity.ts
+│   │   │   │       │   │   │   └── [module].orm-entity.ts
+│   │   │   │       │   │   │
+│   │   │   │       │   │   ├── repositories/
+│   │   │   │       │   │   │   ├── base.repository.ts
+│   │   │   │       │   │   │   └── [module].repository.ts
+│   │   │   │       │   │   │
+│   │   │   │       │   │   └── mappers/
+│   │   │   │       │   │       └── [module].mapper.ts
+│   │   │   │       │   │
+│   │   │   │       │   └── migrations/
+│   │   │   │       │
+│   │   │   │       ├── queue/
+│   │   │   │       │   └── bullmq/
+│   │   │   │       │       ├── queues/
+│   │   │   │       │       └── processors/
+│   │   │   │       │
+│   │   │   │       └── cache/
+│   │   │   │           └── redis/
+│   │   │   │
+│   │   │   └── services/
+│   │   │       └── [module].service.ts
+│   │   │
+│   │   └── [module].module.ts     # Registro del módulo
+│   │
+│   ├── auth/
+│   │   ├── auth.module.ts
+│   │   ├── strategies/
+│   │   │   ├── jwt.strategy.ts
+│   │   │   └── local.strategy.ts
+│   │   └── guards/
+│   │
+│   └── health/
+│       └── health.module.ts
+```
+src/
+├── modules/           ← MÓDULOS DEL MONOLITO (cada carpeta = un módulo independiente)
+│   ├── users/
+│   ├── orders/
+│   └── products/
+│
+├── core/               ← CORE COMPARTIDO (domain, ports)
+├── adapters/           ← IMPLEMENTACIONES (HTTP, DB, Redis)
+└── application/        ← CQRS (Commands/Queries)
+```
+
+Cada módulo en `modules/` sigue la Arquitectura Hexagonal internamente.
+
 ## 1. Estructura Principal
 
 ```

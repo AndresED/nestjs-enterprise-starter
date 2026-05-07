@@ -1,24 +1,48 @@
-# 🚀 NestJS Boilerplate - Clean Architecture
+# 🚀 NestJS Enterprise Starter
 
-> Boilerplate production-ready para aplicaciones NestJS con PostgreSQL, TypeORM y arquitectura hexagonal.
+> Production-ready boilerplate con Clean Architecture, CQRS, TypeORM y PostgreSQL.
 
 ---
 
 ## 📋 Descripción
 
-Este es un **boilerplate modular y escalable** diseñado para crear aplicaciones NestJS con las mejores prácticas de desarrollo:
+Este es un **boilerplate modular y escalable** que soporta múltiples patrones arquitectónicos:
 
-- **Arquitectura Hexagonal** (Ports & Adapters)
-- **CQRS** (Command Query Responsibility Segregation)
-- **TypeORM** con PostgreSQL
-- **Soporte Multitenant** (opcional)
-- **Microservicios** con Kafka (opcional)
-- **Colas asíncronas** con BullMQ + Redis
+| Patrón | Descripción |
+|--------|-------------|
+| **Monolito Modular** | Una aplicación, múltiples módulos independientes |
+| **Multitenant** | Múltiples tenants en la misma base de datos |
+| **Microservicios** | Servicios distribuidos con comunicación por eventos |
+
+### Tech Stack
+
+- **Framework:** NestJS
+- **ORM:** TypeORM
+- **Base de Datos:** PostgreSQL
+- **Cache/Colas:** Redis + BullMQ
+- **Mensajería:** Kafka (opcional)
+- **Autenticación:** JWT + Passport
+- **Testing:** Jest
 
 ---
 
 ## 🏗️ Estructura del Proyecto
 
+```
+boilerplate/
+├── docs/
+│   ├── requirements/           # Requerimientos del sistema
+│   └── infrastructure/         # Documentación técnica
+│
+├── src/                       # Código fuente
+│   ├── modules/               # Módulos (users, orders, products...)
+│   ├── core/                  # Core compartido (domain, ports)
+│   ├── adapters/              # Implementaciones (HTTP, TypeORM, Redis)
+│   └── application/           # CQRS (Commands, Queries)
+│
+├── package.json
+├── tsconfig.json
+└── README.md                  # ← Este archivo
 ```
 boilerplate/
 ├── docs/
@@ -82,47 +106,46 @@ Los archivos de documentación están en `docs/infrastructure/`:
 
 ## 🎯 Modos de Uso
 
-### Opción 1: REST API (Monolito Modular)
+### Opción 1: Monolito Modular (REST API)
 
-Para APIs REST con arquitectura hexagonal y CQRS.
+**¿Qué es?** Una aplicación donde todo se despliega en un solo proceso (un deploy), pero el código está organizado en módulos independientes y desacoplados.
+
+**Ideal para:** APIs REST, backends empresariales, aplicaciones donde todos los módulos se despliegan juntos.
 
 **Docs principales:**
-- `01-hexagonal-architecture.md`
-- `02-folder-structure.md`
-- `03-naming-conventions.md`
-- `04-cqrs-pattern.md`
-- `23-global-response-format.md`
-- `24-listings-pagination.md`
-- `05-typeorm-entities.md`
-- `07-typeorm-repositories.md`
-- `10-jwt-auth.md`
+- `00-arquitectura-tipos.md` - Explica los tipos de arquitectura
+- `01-hexagonal-architecture.md` - Arquitectura base
+- `02-folder-structure.md` - Estructura de carpetas
+- `04-cqrs-pattern.md` - Commands y Queries
+- `05-create-module-guide.md` - Cómo crear módulos
 
 ---
 
 ### Opción 2: Multitenant SaaS
 
-Para aplicaciones multiempresa con aislamiento de datos.
+**¿Qué es?** Extensión del monolito donde múltiples organizaciones (tenants) comparten la infraestructura pero tienen datos aislados.
+
+**Ideal para:** SaaS multiempresa, plataformas donde cada cliente tiene datos propios.
 
 **Docs principales:**
-- `12-multitenant-intro.md`
-- `13-tenant-resolver.md`
-- `14-tenant-interceptor.md`
-- `15-tenant-repository.md`
-- `16-multitenant-guide.md`
+- `12-multitenant-intro.md` - Estrategias multitenant
+- `13-tenant-resolver.md` - Extraer tenant del request
+- `14-tenant-interceptor.md` - Inyectar tenant automáticamente
+- `15-tenant-repository.md` - Repositorios con filtro de tenant
 
 ---
 
 ### Opción 3: Microservicios
 
-Para arquitecturas distribuidas con comunicación por eventos.
+**¿Qué es?** Arquitectura donde cada servicio es un proceso independiente con su propio deploy.
+
+**Ideal para:** Sistemas que necesitan escalar servicios independientemente, arquitecturas distribuidas.
 
 **Docs principales:**
-- `17-microservices-architecture.md`
-- `18-kafka-setup.md`
-- `19-outbox-pattern.md`
-- `20-idempotency.md`
-- `21-retry-dlq.md`
-- `22-multi-provider.md`
+- `17-microservices-architecture.md` - Diseño de microservicios
+- `18-kafka-setup.md` - Kafka para eventos
+- `19-outbox-pattern.md` - Garantía de entrega
+- `20-idempotency.md` - Procesamiento idempotente
 
 ---
 
